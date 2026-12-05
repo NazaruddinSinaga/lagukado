@@ -24,7 +24,11 @@ export default function Login({ d, onUser }: { d: Dict; onUser: (email: string |
     const { error } = await browserClient().auth.signInWithOtp({
       email, options: { emailRedirectTo: `${location.origin}/auth/callback` },
     });
-    if (error) setErr(d.errGeneric); else setSent(true);
+    if (error) {
+      // Show Supabase's reason (e.g. rate limit, wrong key) so problems can be diagnosed.
+      console.error("signInWithOtp failed", error);
+      setErr(`${d.errGeneric} (${error.status ?? ""} ${error.message})`);
+    } else setSent(true);
   }
 
   if (user) {
