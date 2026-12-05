@@ -26,12 +26,15 @@ Aplikasi web untuk membuat lagu personal sebagai hadiah: pengguna menceritakan p
 3. Authentication > URL Configuration: tambahkan `http://localhost:3000/auth/callback` (dan alamat situs Anda nanti) ke Redirect URLs
 4. Project Settings > API Keys: salin URL, publishable key, dan secret key ke `.env.local`
 
-## Menyiapkan Xendit
-1. Daftar di https://dashboard.xendit.co (mulai dari mode Test)
-2. Jalankan `supabase/migrations/0002_payments.sql` di SQL Editor Supabase
-3. Untuk harga dolar (US$2,50), minta Xendit mengaktifkan mata uang USD di akun Anda
-4. Settings > API Keys: buat secret key dengan izin Write untuk Money-In, isi `XENDIT_SECRET_KEY`
-5. Settings > Webhooks: isi URL "Invoices paid" dengan `https://<situs-anda>/api/webhooks/xendit`, salin Verification Token ke `XENDIT_WEBHOOK_TOKEN`
+## Menyiapkan pembayaran (Midtrans)
+Midtrans menerima pendaftaran perorangan (KTP + rekening pribadi). Harga selalu ditagih dalam Rupiah.
+1. Daftar di https://dashboard.midtrans.com sebagai Individu, lengkapi KTP dan rekening
+2. Jalankan `supabase/migrations/0002_payments.sql` di SQL Editor Supabase (sekali saja)
+3. Settings > Access Keys: salin Server Key ke `MIDTRANS_SERVER_KEY`
+4. Settings > Payment > Notification URL: isi `https://<situs-anda>/api/webhooks/midtrans`
+5. Saat sudah lolos verifikasi dan memakai kunci Production, set `MIDTRANS_IS_PRODUCTION=true`
+
+Xendit masih didukung (`XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN`, webhook `/api/webhooks/xendit`), tapi hanya dipakai bila `MIDTRANS_SERVER_KEY` kosong.
 
 ## Membandingkan API musik
 Isi `GEMINI_API_KEY` dan/atau `ELEVENLABS_API_KEY` di `.env.local`, lalu:
