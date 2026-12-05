@@ -79,7 +79,11 @@ export default function SongMaker() {
       body: JSON.stringify({ currency: lang === "id" ? "IDR" : "USD" }),
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { setPaying(false); return setError(errFor(res.status)); }
+    if (!res.ok) {
+      setPaying(false);
+      const msg = data.error === "payments_not_configured" ? d.payNotReady : data.error === "payment_error" ? d.payFailed : errFor(res.status);
+      return setError(msg);
+    }
     if (data.url) { location.href = data.url; return; }
     setPaying(false);
     setSong({ ...song, status: "queued", paid: true, audioUrl: undefined });
