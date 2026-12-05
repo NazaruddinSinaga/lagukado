@@ -1,0 +1,152 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { GENRES, MOODS, OCCASIONS, SONG_LANGS, label, t, type Lang } from "@/lib/i18n";
+import type { SongRequest } from "@/lib/schema";
+
+type Song = { id: string; status: string; audioUrl?: string; demo?: boolean };
+
+export default function SongMaker() {
+  const [lang, setLang] = useState<Lang>("id");
+  const d = t(lang);
+  const [form, setForm] = useState<SongRequest>({
+    occasion: "birthday", recipient: "", sender: "", relationship: "",
+    story: "", genre: "Pop", mood: "happy", songLang: "id",
+  });
+  const [lyrics, setLyrics] = useState("");
+  const [writing, setWriting] = useState(false);
+  const [error, setError] = useState("");
+  const [song, setSong] = useState<Song | null>(null);
+  const abort = useRef<AbortController | null>(null);
+  const set = <K extends keyof SongRequest>(k: K, v: SongRequest[K]) => setForm((f) => ({ ...f, [k]: v }));
+
+  async function writeLyrics() {
+    if (!form.recipient.trim() || form.story.trim().length < 10) return setError(d.required);
+    setError(""); setSong(null); setLyrics(""); setWriting(true);
+    abort.current?.abort();
+    const ac = (abort.current = new AbortController());
+    try {
+      const res = await fetch("/api/lyrics", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form), signal: ac.signal,
+      });
+      if (!res.ok || !res.body) throw new Error(String(res.status));
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let text = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += dec.decode(value, { stream: true });
+        setLyrics(text);
+      }
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setError(d.errGeneric);
+    } finally {
+      setWriting(false);
+    }
+  }
+
+  async function makeSong() {
+    setError("");
+    const res = await fetch("/api/songs", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ request: form, lyrics }),
+    });
+    if (!res.ok) return setError(d.errGeneric);
+    const { id } = await res.json();
+    setSong({ id, status: "queued" });
+  }
+
+  useEffect(() => {
+    if (!song || song.status === "ready" || song.status === "failed") return;
+    const h = setTimeout(async () => {
+      const res = await fetch(`/api/songs/${song.id}`);
+      if (res.ok) setSong(await res.json());
+    }, 2000);
+    return () => clearTimeout(h);
+  }, [song]);
+
+  const statusText = song && ({ queued: d.queued, generating: d.generating, ready: d.ready, failed: d.failed } as Record<string, string>)[song.status];
+
+  return (
+    <>
+      <header className="band hero">
+        <div className="wrap">
+          <div className="top">
+            <span className="brand">♪ LaguKado</span>
+            <div className="langs" role="group" aria-label="Language">
+              {(["id", "en"] as const).map((l) => (
+                <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
+              ))}
+            </div>
+          </div>
+          <h1>{d.tagline}</h1>
+          <p>{d.intro}</p>
+        </div>
+      </header>
+
+      <main className="band"><div className="wrap">
+        <section className="step">
+          <h2><span className="num">1</span>{d.step1}</h2>
+          <label>{d.occasion}</label>
+          <div className="chips">
+            {OCCASIONS.map((o) => (
+              <button key={o.id} className="chip" aria-pressed={form.occasion === o.id} onClick={() => set("occasion", o.id)}>{label(o, lang)}</button>
+            ))}
+          </div>
+          <div className="row">
+            <div><label htmlFor="recipient">{d.recipient}</label><input id="recipient" value={form.recipient} maxLength={60} onChange={(e) => set("recipient", e.target.value)} /></div>
+            <div><label htmlFor="sender">{d.sender}</label><input id="sender" value={form.sender} maxLength={60} onChange={(e) => set("sender", e.target.value)} /></div>
+          </div>
+          <label htmlFor="relationship">{d.relationship}</label>
+          <input id="relationship" placeholder={d.relationshipPh} value={form.relationship} maxLength={120} onChange={(e) => set("relationship", e.target.value)} />
+          <label htmlFor="story">{d.story}</label>
+          <textarea id="story" placeholder={d.storyPh} value={form.story} maxLength={2000} onChange={(e) => set("story", e.target.value)} />
+          <label>{d.genre}</label>
+          <div className="chips">
+            {GENRES.map((g) => (
+              <button key={g} className="chip" aria-pressed={form.genre === g} onClick={() => set("genre", g)}>{g}</button>
+            ))}
+          </div>
+          <div className="row">
+            <div><label htmlFor="mood">{d.mood}</label>
+              <select id="mood" value={form.mood} onChange={(e) => set("mood", e.target.value as SongRequest["mood"])}>
+                {MOODS.map((m) => <option key={m.id} value={m.id}>{label(m, lang)}</option>)}
+              </select></div>
+            <div><label htmlFor="songLang">{d.songLang}</label>
+              <select id="songLang" value={form.songLang} onChange={(e) => set("songLang", e.target.value as SongRequest["songLang"])}>
+                {SONG_LANGS.map((s) => <option key={s.id} value={s.id}>{label(s, lang)}</option>)}
+              </select></div>
+          </div>
+          <button className="btn" onClick={writeLyrics} disabled={writing}>{writing ? d.writing : d.writeLyrics}</button>
+          {error && <p className="err" role="alert">{error}</p>}
+        </section>
+
+        {(lyrics || writing) && (
+          <section className="step">
+            <h2><span className="num">2</span>{d.step2}</h2>
+            <p className="note">{d.editHint}</p>
+            <textarea className="lyrics" aria-label={d.step2} value={lyrics} onChange={(e) => setLyrics(e.target.value)} readOnly={writing} />
+            <button className="btn" onClick={makeSong} disabled={writing || !!(song && song.status !== "ready" && song.status !== "failed")}>{d.makePreview}</button>
+            <button className="btn alt" onClick={writeLyrics} disabled={writing}>{d.rewrite}</button>
+          </section>
+        )}
+
+        {song && (
+          <section className="step">
+            <h2><span className="num">3</span>{d.step3}</h2>
+            <p aria-live="polite">{statusText}</p>
+            {song.status === "ready" && song.audioUrl && (
+              <>
+                <audio controls src={song.audioUrl} />
+                {song.demo && <p className="note">{d.demoNote}</p>}
+                <button className="btn" disabled>{d.unlock}</button>
+              </>
+            )}
+          </section>
+        )}
+      </div></main>
+    </>
+  );
+}

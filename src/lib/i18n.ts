@@ -1,0 +1,99 @@
+export type Lang = "id" | "en";
+
+export const OCCASIONS = [
+  { id: "birthday", id_: "Ulang tahun", en: "Birthday" },
+  { id: "wedding", id_: "Pernikahan", en: "Wedding" },
+  { id: "anniversary", id_: "Anniversary", en: "Anniversary" },
+  { id: "graduation", id_: "Wisuda", en: "Graduation" },
+  { id: "mothers_day", id_: "Hari Ibu", en: "Mother's Day" },
+  { id: "new_baby", id_: "Kelahiran bayi", en: "New baby" },
+  { id: "apology", id_: "Permintaan maaf", en: "Apology" },
+  { id: "just_because", id_: "Sekadar sayang", en: "Just because" },
+] as const;
+
+export const GENRES = [
+  "Pop", "Acoustic", "Dangdut", "Keroncong", "R&B", "Rock", "Jazz", "Kids",
+] as const;
+
+export const MOODS = [
+  { id: "happy", id_: "Ceria", en: "Happy" },
+  { id: "romantic", id_: "Romantis", en: "Romantic" },
+  { id: "touching", id_: "Haru", en: "Touching" },
+  { id: "funny", id_: "Lucu", en: "Funny" },
+  { id: "uplifting", id_: "Semangat", en: "Uplifting" },
+] as const;
+
+export const SONG_LANGS = [
+  { id: "id", id_: "Bahasa Indonesia", en: "Indonesian" },
+  { id: "en", id_: "Bahasa Inggris", en: "English" },
+  { id: "mixed", id_: "Campuran", en: "Mixed" },
+] as const;
+
+export const label = (o: { id_: string; en: string }, lang: Lang) =>
+  lang === "id" ? o.id_ : o.en;
+
+const dict = {
+  id: {
+    tagline: "Ceritakan orangnya, kami buatkan lagunya.",
+    intro: "Isi nama, momen, dan sedikit kenangan. AI menulis lirik yang bisa Anda edit, lalu menjadikannya lagu utuh untuk dikado.",
+    step1: "Ceritakan momennya",
+    occasion: "Momen",
+    recipient: "Nama penerima",
+    sender: "Dari",
+    relationship: "Hubungan",
+    relationshipPh: "Contoh: istri, menikah 5 tahun",
+    story: "Cerita dan kenangan",
+    storyPh: "Bagaimana kalian bertemu, kebiasaan lucunya, momen yang tak terlupakan...",
+    genre: "Genre",
+    mood: "Suasana",
+    songLang: "Bahasa lagu",
+    writeLyrics: "Tulis lirik",
+    writing: "Menulis lirik...",
+    step2: "Periksa liriknya",
+    editHint: "Lirik bisa langsung diedit sebelum dijadikan lagu.",
+    rewrite: "Tulis ulang",
+    makePreview: "Buat preview gratis (30 detik)",
+    step3: "Lagu Anda",
+    queued: "Masuk antrean...",
+    generating: "Sedang membuat lagu, biasanya 1 sampai 3 menit...",
+    ready: "Preview siap!",
+    failed: "Gagal membuat lagu. Coba lagi.",
+    unlock: "Buka lagu penuh + MP3",
+    demoNote: "Mode demo: audio ini nada contoh, bukan lagu AI.",
+    required: "Isi nama penerima dan ceritanya dulu ya.",
+    errGeneric: "Terjadi kesalahan. Coba lagi sebentar lagi.",
+  },
+  en: {
+    tagline: "Tell us about them. We'll write their song.",
+    intro: "Share a name, an occasion and a few memories. AI writes lyrics you can edit, then turns them into a full song to give as a gift.",
+    step1: "Tell us the story",
+    occasion: "Occasion",
+    recipient: "Recipient's name",
+    sender: "From",
+    relationship: "Relationship",
+    relationshipPh: "e.g. wife, married 5 years",
+    story: "Story and memories",
+    storyPh: "How you met, their funny habits, a moment you'll never forget...",
+    genre: "Genre",
+    mood: "Mood",
+    songLang: "Song language",
+    writeLyrics: "Write lyrics",
+    writing: "Writing lyrics...",
+    step2: "Review the lyrics",
+    editHint: "You can edit the lyrics before turning them into a song.",
+    rewrite: "Rewrite",
+    makePreview: "Make free preview (30 sec)",
+    step3: "Your song",
+    queued: "Queued...",
+    generating: "Creating your song, usually 1 to 3 minutes...",
+    ready: "Preview ready!",
+    failed: "Song creation failed. Please try again.",
+    unlock: "Unlock full song + MP3",
+    demoNote: "Demo mode: this audio is a placeholder tone, not an AI song.",
+    required: "Please fill in the recipient's name and story first.",
+    errGeneric: "Something went wrong. Please try again shortly.",
+  },
+} as const;
+
+export type Dict = { [K in keyof (typeof dict)["id"]]: string };
+export const t = (lang: Lang): Dict => dict[lang];
