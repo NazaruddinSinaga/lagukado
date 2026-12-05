@@ -11,7 +11,7 @@ Aplikasi web untuk membuat lagu personal sebagai hadiah: pengguna menceritakan p
 - Tanpa pengaturan Supabase, aplikasi jalan dalam mode demo lokal (tanpa login, data di memori)
 
 ## Rencana berikutnya
-1. Bandingkan Lyria dan ElevenLabs dengan lirik bahasa Indonesia, lalu pilih satu
+1. Uji ElevenLabs lewat API setelah aplikasi online (dipilih sebagai penyedia utama, `MUSIC_PROVIDER=elevenlabs`, cadangan `MUSIC_FALLBACK=lyria`)
 2. Halaman kado yang bisa dibagikan + unduh MP3
 
 ## Menjalankan di komputer

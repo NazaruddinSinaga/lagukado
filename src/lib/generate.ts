@@ -15,9 +15,17 @@ export function generateInBackground(songId: string, previewOnly: boolean) {
     const kind = previewOnly ? "preview" : "full";
     try {
       await store.update(songId, { status: "generating" });
-      const out = await musicProvider(song.provider).generate({
-        request: song.request, lyrics: song.lyrics, previewOnly,
-      });
+      const input = { request: song.request, lyrics: song.lyrics, previewOnly };
+      let out;
+      try {
+        out = await musicProvider(song.provider).generate(input);
+      } catch (e) {
+        // Backup provider (MUSIC_FALLBACK, e.g. lyria) so a paid customer still gets a song.
+        const fb = process.env.MUSIC_FALLBACK;
+        if (!fb || fb === song.provider) throw e;
+        console.error(`${song.provider} failed for ${songId}, trying ${fb}`, e);
+        out = await musicProvider(fb).generate(input);
+      }
       await saveAudio(songId, kind, out);
       await store.update(songId, { status: "ready", audioUrl: audioUrl(songId, kind) });
     } catch (e) {
