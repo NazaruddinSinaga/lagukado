@@ -42,3 +42,4 @@ textarea { min-height: 110px; resize: vertical; }
 .err { color: #d4364a; font-weight: 600; }
 audio { width: 100%; margin-top: 14px; }
 @media (max-width: 600px) { .row, .row3 { grid-template-columns: 1fr; } }
+.link { background: none; border: 0; padding: 0; color: inherit; text-decoration: underline; font: inherit; cursor: pointer; }

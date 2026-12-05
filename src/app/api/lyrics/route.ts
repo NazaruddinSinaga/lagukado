@@ -1,7 +1,9 @@
 import { SongRequest } from "@/lib/schema";
 import { streamLyrics } from "@/lib/lyrics";
+import { requireUser } from "@/lib/auth";
 
 export async function POST(req: Request) {
+  if (!(await requireUser())) return Response.json({ error: "login_required" }, { status: 401 });
   const parsed = SongRequest.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return Response.json({ error: "invalid_input" }, { status: 400 });

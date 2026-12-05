@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { GENRES, MOODS, OCCASIONS, SONG_LANGS, label, t, type Lang } from "@/lib/i18n";
 import type { SongRequest } from "@/lib/schema";
+import { supabaseEnabled } from "@/lib/supabase/config";
+import Login from "./Login";
 
 type Song = { id: string; status: string; audioUrl?: string; demo?: boolean };
 
@@ -18,6 +20,10 @@ export default function SongMaker() {
   const [error, setError] = useState("");
   const [song, setSong] = useState<Song | null>(null);
   const abort = useRef<AbortController | null>(null);
+  const [user, setUser] = useState<string | null>(null);
+  const onUser = useCallback((e: string | null) => setUser(e), []);
+  const canUse = !supabaseEnabled || !!user;
+  const errFor = (status: number) => status === 401 ? d.loginRequired : status === 429 ? d.dailyLimit : d.errGeneric;
   const set = <K extends keyof SongRequest>(k: K, v: SongRequest[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   async function writeLyrics() {
@@ -30,7 +36,7 @@ export default function SongMaker() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form), signal: ac.signal,
       });
-      if (!res.ok || !res.body) throw new Error(String(res.status));
+      if (!res.ok || !res.body) { setError(errFor(res.status)); return; }
       const reader = res.body.getReader();
       const dec = new TextDecoder();
       let text = "";
@@ -53,7 +59,7 @@ export default function SongMaker() {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ request: form, lyrics }),
     });
-    if (!res.ok) return setError(d.errGeneric);
+    if (!res.ok) return setError(errFor(res.status));
     const { id } = await res.json();
     setSong({ id, status: "queued" });
   }
@@ -87,6 +93,7 @@ export default function SongMaker() {
       </header>
 
       <main className="band"><div className="wrap">
+        {supabaseEnabled && <Login d={d} onUser={onUser} />}
         <section className="step">
           <h2><span className="num">1</span>{d.step1}</h2>
           <label>{d.occasion}</label>
@@ -119,7 +126,7 @@ export default function SongMaker() {
                 {SONG_LANGS.map((s) => <option key={s.id} value={s.id}>{label(s, lang)}</option>)}
               </select></div>
           </div>
-          <button className="btn" onClick={writeLyrics} disabled={writing}>{writing ? d.writing : d.writeLyrics}</button>
+          <button className="btn" onClick={writeLyrics} disabled={writing || !canUse}>{writing ? d.writing : d.writeLyrics}</button>
           {error && <p className="err" role="alert">{error}</p>}
         </section>
 

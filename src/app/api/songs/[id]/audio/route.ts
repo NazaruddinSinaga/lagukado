@@ -1,9 +1,9 @@
 import { demoWav } from "@/lib/music/mock";
-import { songs } from "@/lib/store";
+import { store } from "@/lib/store";
 
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
-  const song = songs.get(id);
+  const song = await store.get(id);
   if (!song || song.provider !== "mock" || song.status !== "ready") {
     return new Response("Not found", { status: 404 });
   }
