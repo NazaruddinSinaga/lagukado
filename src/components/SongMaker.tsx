@@ -74,7 +74,10 @@ export default function SongMaker() {
   async function unlock() {
     if (!song) return;
     setPaying(true); setError("");
-    const res = await fetch(`/api/songs/${song.id}/checkout`, { method: "POST" });
+    const res = await fetch(`/api/songs/${song.id}/checkout`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currency: lang === "id" ? "IDR" : "USD" }),
+    });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { setPaying(false); return setError(errFor(res.status)); }
     if (data.url) { location.href = data.url; return; }

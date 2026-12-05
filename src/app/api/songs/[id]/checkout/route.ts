@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/auth";
 import { fulfilPaidSong } from "@/lib/fulfil";
-import { createInvoice, paymentsEnabled } from "@/lib/payments";
+import { createInvoice, paymentsEnabled, type Currency } from "@/lib/payments";
 import { store } from "@/lib/store";
 import { supabaseEnabled } from "@/lib/supabase/config";
 import { userClient } from "@/lib/supabase/server";
@@ -20,11 +20,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     return Response.json({ paid: true, demo: true });
   }
 
+  const body = (await req.json().catch(() => ({}))) as { currency?: string };
+  const currency: Currency = body.currency === "USD" ? "USD" : "IDR";
   const email = supabaseEnabled ? (await (await userClient()).auth.getUser()).data.user?.email : undefined;
   const origin = new URL(req.url).origin;
   try {
     const inv = await createInvoice({
-      songId: id, email,
+      songId: id, currency, email,
       description: `LaguKado: ${song.request.recipient}`,
       returnUrl: `${origin}/?song=${id}`,
     });

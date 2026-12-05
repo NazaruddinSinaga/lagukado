@@ -1,14 +1,19 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 
-/** Price of one full song, in rupiah. Xendit converts for international cards. */
-export const SONG_PRICE_IDR = Number(process.env.SONG_PRICE_IDR ?? 49000);
+export type Currency = "IDR" | "USD";
+
+/** Price of one full song per currency. USD needs to be enabled on the Xendit account. */
+export const PRICES: Record<Currency, number> = {
+  IDR: Number(process.env.SONG_PRICE_IDR ?? 40000),
+  USD: Number(process.env.SONG_PRICE_USD ?? 2.5),
+};
 
 export const paymentsEnabled = Boolean(process.env.XENDIT_SECRET_KEY);
 
 /** Creates a Xendit invoice (hosted checkout: QRIS, e-wallets, VA, cards). */
 export async function createInvoice(input: {
-  songId: string; email?: string; description: string; returnUrl: string;
+  songId: string; currency: Currency; email?: string; description: string; returnUrl: string;
 }): Promise<{ id: string; url: string }> {
   const auth = Buffer.from(`${process.env.XENDIT_SECRET_KEY}:`).toString("base64");
   const res = await fetch("https://api.xendit.co/v2/invoices", {
@@ -16,8 +21,8 @@ export async function createInvoice(input: {
     headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       external_id: `song-${input.songId}`,
-      amount: SONG_PRICE_IDR,
-      currency: "IDR",
+      amount: PRICES[input.currency],
+      currency: input.currency,
       description: input.description,
       success_redirect_url: input.returnUrl,
       failure_redirect_url: input.returnUrl,

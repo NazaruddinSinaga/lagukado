@@ -29,5 +29,6 @@ Aplikasi web untuk membuat lagu personal sebagai hadiah: pengguna menceritakan p
 ## Menyiapkan Xendit
 1. Daftar di https://dashboard.xendit.co (mulai dari mode Test)
 2. Jalankan `supabase/migrations/0002_payments.sql` di SQL Editor Supabase
-3. Settings > API Keys: buat secret key dengan izin Write untuk Money-In, isi `XENDIT_SECRET_KEY`
-4. Settings > Webhooks: isi URL "Invoices paid" dengan `https://<situs-anda>/api/webhooks/xendit`, salin Verification Token ke `XENDIT_WEBHOOK_TOKEN`
+3. Untuk harga dolar (US$2,50), minta Xendit mengaktifkan mata uang USD di akun Anda
+4. Settings > API Keys: buat secret key dengan izin Write untuk Money-In, isi `XENDIT_SECRET_KEY`
+5. Settings > Webhooks: isi URL "Invoices paid" dengan `https://<situs-anda>/api/webhooks/xendit`, salin Verification Token ke `XENDIT_WEBHOOK_TOKEN`
