@@ -7,12 +7,12 @@ Aplikasi web untuk membuat lagu personal sebagai hadiah: pengguna menceritakan p
 - Lirik ditulis Claude secara streaming (`/api/lyrics`)
 - Pembuatan lagu lewat adapter yang bisa diganti (`src/lib/music/`). Saat ini hanya `mock` (nada contoh, tanpa biaya)
 - Login email (link masuk) + database Supabase, dengan batas 1 preview gratis per akun per hari
+- Pembayaran lagu penuh lewat Xendit Invoice (QRIS, e-wallet, VA, kartu). Setelah lunas, lagu penuh dibuat otomatis
 - Tanpa pengaturan Supabase, aplikasi jalan dalam mode demo lokal (tanpa login, data di memori)
 
 ## Rencana berikutnya
 1. Adapter API musik sungguhan (uji 2 penyedia dengan lirik bahasa Indonesia)
-2. Pembayaran per lagu lewat Xendit (QRIS, e-wallet, kartu internasional)
-3. Halaman kado yang bisa dibagikan + unduh MP3
+2. Halaman kado yang bisa dibagikan + unduh MP3
 
 ## Menjalankan di komputer
 1. Pasang Node.js 22 atau lebih baru
@@ -25,3 +25,9 @@ Aplikasi web untuk membuat lagu personal sebagai hadiah: pengguna menceritakan p
 2. Buka SQL Editor, jalankan isi `supabase/migrations/0001_init.sql`
 3. Authentication > URL Configuration: tambahkan `http://localhost:3000/auth/callback` (dan alamat situs Anda nanti) ke Redirect URLs
 4. Project Settings > API Keys: salin URL, publishable key, dan secret key ke `.env.local`
+
+## Menyiapkan Xendit
+1. Daftar di https://dashboard.xendit.co (mulai dari mode Test)
+2. Jalankan `supabase/migrations/0002_payments.sql` di SQL Editor Supabase
+3. Settings > API Keys: buat secret key dengan izin Write untuk Money-In, isi `XENDIT_SECRET_KEY`
+4. Settings > Webhooks: isi URL "Invoices paid" dengan `https://<situs-anda>/api/webhooks/xendit`, salin Verification Token ke `XENDIT_WEBHOOK_TOKEN`

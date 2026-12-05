@@ -6,7 +6,7 @@ import type { SongRequest } from "@/lib/schema";
 import { supabaseEnabled } from "@/lib/supabase/config";
 import Login from "./Login";
 
-type Song = { id: string; status: string; audioUrl?: string; demo?: boolean };
+type Song = { id: string; status: string; audioUrl?: string; demo?: boolean; paid?: boolean };
 
 export default function SongMaker() {
   const [lang, setLang] = useState<Lang>("id");
@@ -64,6 +64,24 @@ export default function SongMaker() {
     setSong({ id, status: "queued" });
   }
 
+  // Returning from the payment page: /?song=<id>
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get("song");
+    if (id) fetch(`/api/songs/${id}`).then((r) => (r.ok ? r.json() : null)).then((s) => s && setSong(s));
+  }, []);
+
+  const [paying, setPaying] = useState(false);
+  async function unlock() {
+    if (!song) return;
+    setPaying(true); setError("");
+    const res = await fetch(`/api/songs/${song.id}/checkout`, { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { setPaying(false); return setError(errFor(res.status)); }
+    if (data.url) { location.href = data.url; return; }
+    setPaying(false);
+    setSong({ ...song, status: "queued", paid: true, audioUrl: undefined });
+  }
+
   useEffect(() => {
     if (!song || song.status === "ready" || song.status === "failed") return;
     const h = setTimeout(async () => {
@@ -73,7 +91,7 @@ export default function SongMaker() {
     return () => clearTimeout(h);
   }, [song]);
 
-  const statusText = song && ({ queued: d.queued, generating: d.generating, ready: d.ready, failed: d.failed } as Record<string, string>)[song.status];
+  const statusText = song && ({ queued: d.queued, generating: d.generating, ready: song.paid ? d.fullReady : d.ready, failed: d.failed } as Record<string, string>)[song.status];
 
   return (
     <>
@@ -144,11 +162,14 @@ export default function SongMaker() {
           <section className="step">
             <h2><span className="num">3</span>{d.step3}</h2>
             <p aria-live="polite">{statusText}</p>
+            {error && <p className="err" role="alert">{error}</p>}
             {song.status === "ready" && song.audioUrl && (
               <>
                 <audio controls src={song.audioUrl} />
                 {song.demo && <p className="note">{d.demoNote}</p>}
-                <button className="btn" disabled>{d.unlock}</button>
+                {song.paid
+                  ? <a className="btn" href={song.audioUrl} download>{d.download}</a>
+                  : <button className="btn" onClick={unlock} disabled={paying}>{paying ? d.paying : d.unlock}</button>}
               </>
             )}
           </section>

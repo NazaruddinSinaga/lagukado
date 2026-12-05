@@ -14,13 +14,14 @@ export interface Song {
   status: SongStatus;
   audioUrl?: string;
   paid: boolean;
+  invoiceId?: string;
   createdAt: number;
 }
 
 export interface SongStore {
   create(s: Omit<Song, "id" | "createdAt" | "status" | "paid">): Promise<Song>;
   get(id: string): Promise<Song | null>;
-  update(id: string, patch: Partial<Pick<Song, "status" | "audioUrl" | "paid">>): Promise<void>;
+  update(id: string, patch: Partial<Pick<Song, "status" | "audioUrl" | "paid" | "providerJobId" | "invoiceId">>): Promise<void>;
   /** Unpaid songs this user created in the last 24 hours (free previews used). */
   freePreviewsToday(userId: string): Promise<number>;
 }
@@ -46,12 +47,13 @@ const memoryStore: SongStore = {
 /* ---------- Supabase ---------- */
 type Row = {
   id: string; user_id: string; request: SongRequest; lyrics: string; provider: string;
-  provider_job_id: string; status: SongStatus; audio_url: string | null; paid: boolean; created_at: string;
+  provider_job_id: string; status: SongStatus; audio_url: string | null; paid: boolean;
+  invoice_id: string | null; created_at: string;
 };
 const fromRow = (r: Row): Song => ({
   id: r.id, userId: r.user_id, request: r.request, lyrics: r.lyrics, provider: r.provider,
   providerJobId: r.provider_job_id, status: r.status, audioUrl: r.audio_url ?? undefined,
-  paid: r.paid, createdAt: Date.parse(r.created_at),
+  paid: r.paid, invoiceId: r.invoice_id ?? undefined, createdAt: Date.parse(r.created_at),
 });
 
 const supabaseStore: SongStore = {
@@ -73,6 +75,8 @@ const supabaseStore: SongStore = {
       ...(patch.status && { status: patch.status }),
       ...(patch.audioUrl !== undefined && { audio_url: patch.audioUrl }),
       ...(patch.paid !== undefined && { paid: patch.paid }),
+      ...(patch.providerJobId && { provider_job_id: patch.providerJobId }),
+      ...(patch.invoiceId && { invoice_id: patch.invoiceId }),
     }).eq("id", id);
     if (error) throw error;
   },

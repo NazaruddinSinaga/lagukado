@@ -32,7 +32,7 @@ textarea { min-height: 110px; resize: vertical; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 44px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: 600 15px var(--font-body), sans-serif; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.btn { min-height: 48px; padding: 12px 22px; border: 0; border-radius: 12px; background: var(--rose); color: #14233f; font: 700 16px var(--font-body), sans-serif; cursor: pointer; margin: 18px 10px 0 0; }
+.btn { display: inline-block; text-decoration: none; min-height: 48px; padding: 12px 22px; border: 0; border-radius: 12px; background: var(--rose); color: #14233f; font: 700 16px var(--font-body), sans-serif; cursor: pointer; margin: 18px 10px 0 0; }
 .btn.alt { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
 .btn:disabled { opacity: 0.5; cursor: wait; }
 .langs { display: flex; gap: 6px; }
