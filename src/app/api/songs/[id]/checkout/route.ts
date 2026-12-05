@@ -5,6 +5,8 @@ import { store } from "@/lib/store";
 import { supabaseEnabled } from "@/lib/supabase/config";
 import { userClient } from "@/lib/supabase/server";
 
+export const maxDuration = 300;
+
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const userId = await requireUser();

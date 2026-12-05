@@ -2,6 +2,8 @@ import { fulfilPaidSong } from "@/lib/fulfil";
 import { PRICES, songIdFromExternalId, validWebhookToken, type Currency } from "@/lib/payments";
 import { store } from "@/lib/store";
 
+export const maxDuration = 300;
+
 /** Xendit invoice callback. Set this URL in Xendit Dashboard > Settings > Webhooks > Invoices paid. */
 export async function POST(req: Request) {
   if (!validWebhookToken(req.headers.get("x-callback-token"))) {

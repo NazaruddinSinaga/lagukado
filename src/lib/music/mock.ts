@@ -1,26 +1,15 @@
 import type { MusicProvider } from "./types";
 
-/** Demo provider: no external API, finishes after ~6 s and serves a placeholder tone. */
-const started = new Map<string, number>();
-
+/** Demo provider: no external API. Waits a few seconds and returns a placeholder melody. */
 export const mockProvider: MusicProvider = {
   name: "mock",
-  async start() {
-    const id = crypto.randomUUID();
-    started.set(id, Date.now());
-    return { providerJobId: id };
-  },
-  async check(job, songId) {
-    const t0 = started.get(job.providerJobId);
-    if (t0 === undefined) return { status: "failed" };
-    const elapsed = Date.now() - t0;
-    if (elapsed < 1500) return { status: "queued" };
-    if (elapsed < 6000) return { status: "generating" };
-    return { status: "ready", audioUrl: `/api/songs/${songId}/audio`, durationSec: 12 };
+  async generate({ previewOnly }) {
+    await new Promise((r) => setTimeout(r, 4000));
+    return { audio: demoWav(previewOnly ? 12 : 20), mime: "audio/wav" };
   },
 };
 
-/** Small WAV with a simple melody, so the player has something to play in demo mode. */
+/** Small WAV with a simple melody. */
 export function demoWav(seconds = 12, rate = 22050): Uint8Array {
   const notes = [262, 294, 330, 392, 330, 294, 262, 392, 440, 392, 330, 294];
   const n = seconds * rate;
@@ -35,8 +24,7 @@ export function demoWav(seconds = 12, rate = 22050): Uint8Array {
     const f = notes[Math.floor(i / per)];
     const p = (i % per) / per;
     const env = Math.min(1, p * 20) * (1 - p) ** 1.5;
-    const v = Math.sin((2 * Math.PI * f * i) / rate) * 0.3 * env;
-    buf.setInt16(44 + i * 2, v * 32767, true);
+    buf.setInt16(44 + i * 2, Math.sin((2 * Math.PI * f * i) / rate) * 0.3 * env * 32767, true);
   }
   return new Uint8Array(buf.buffer);
 }

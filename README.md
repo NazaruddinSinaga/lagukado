@@ -5,13 +5,13 @@ Aplikasi web untuk membuat lagu personal sebagai hadiah: pengguna menceritakan p
 ## Status (v0.1)
 - Form cerita dua bahasa (Indonesia / Inggris)
 - Lirik ditulis Claude secara streaming (`/api/lyrics`)
-- Pembuatan lagu lewat adapter yang bisa diganti (`src/lib/music/`). Saat ini hanya `mock` (nada contoh, tanpa biaya)
+- Pembuatan lagu lewat adapter yang bisa diganti (`src/lib/music/`): `mock` (nada contoh, tanpa biaya), `lyria` (Google Lyria lewat Gemini API), `elevenlabs` (ElevenLabs Music). Preview 30 detik dibuat gratis, lagu penuh setelah bayar. Audio disimpan di Supabase Storage
 - Login email (link masuk) + database Supabase, dengan batas 1 preview gratis per akun per hari
 - Pembayaran lagu penuh lewat Xendit Invoice (QRIS, e-wallet, VA, kartu). Setelah lunas, lagu penuh dibuat otomatis
 - Tanpa pengaturan Supabase, aplikasi jalan dalam mode demo lokal (tanpa login, data di memori)
 
 ## Rencana berikutnya
-1. Adapter API musik sungguhan (uji 2 penyedia dengan lirik bahasa Indonesia)
+1. Bandingkan Lyria dan ElevenLabs dengan lirik bahasa Indonesia, lalu pilih satu
 2. Halaman kado yang bisa dibagikan + unduh MP3
 
 ## Menjalankan di komputer
@@ -22,7 +22,7 @@ Aplikasi web untuk membuat lagu personal sebagai hadiah: pengguna menceritakan p
 
 ## Menyiapkan Supabase
 1. Buat proyek gratis di https://supabase.com
-2. Buka SQL Editor, jalankan isi `supabase/migrations/0001_init.sql`
+2. Buka SQL Editor, jalankan isi semua file di `supabase/migrations/` secara berurutan
 3. Authentication > URL Configuration: tambahkan `http://localhost:3000/auth/callback` (dan alamat situs Anda nanti) ke Redirect URLs
 4. Project Settings > API Keys: salin URL, publishable key, dan secret key ke `.env.local`
 
@@ -32,3 +32,11 @@ Aplikasi web untuk membuat lagu personal sebagai hadiah: pengguna menceritakan p
 3. Untuk harga dolar (US$2,50), minta Xendit mengaktifkan mata uang USD di akun Anda
 4. Settings > API Keys: buat secret key dengan izin Write untuk Money-In, isi `XENDIT_SECRET_KEY`
 5. Settings > Webhooks: isi URL "Invoices paid" dengan `https://<situs-anda>/api/webhooks/xendit`, salin Verification Token ke `XENDIT_WEBHOOK_TOKEN`
+
+## Membandingkan API musik
+Isi `GEMINI_API_KEY` dan/atau `ELEVENLABS_API_KEY` di `.env.local`, lalu:
+
+    npx tsx --env-file=.env.local scripts/compare-music.mts          # preview 30 detik
+    npx tsx --env-file=.env.local scripts/compare-music.mts --full   # lagu penuh
+
+Hasil audio tersimpan di folder `compare-output/`.

@@ -2,6 +2,9 @@ import { CreateSong } from "@/lib/schema";
 import { musicProvider } from "@/lib/music";
 import { FREE_PREVIEWS_PER_DAY, store } from "@/lib/store";
 import { requireUser } from "@/lib/auth";
+import { generateInBackground } from "@/lib/generate";
+
+export const maxDuration = 300;
 
 export async function POST(req: Request) {
   const userId = await requireUser();
@@ -16,14 +19,7 @@ export async function POST(req: Request) {
 
   const { request, lyrics } = parsed.data;
   const provider = musicProvider();
-  try {
-    const job = await provider.start({ request, lyrics, previewOnly: true });
-    const song = await store.create({
-      userId, request, lyrics, provider: provider.name, providerJobId: job.providerJobId,
-    });
-    return Response.json({ id: song.id });
-  } catch (e) {
-    console.error("music start failed", e);
-    return Response.json({ error: "provider_error" }, { status: 502 });
-  }
+  const song = await store.create({ userId, request, lyrics, provider: provider.name, providerJobId: "-" });
+  generateInBackground(song.id, true);
+  return Response.json({ id: song.id });
 }
