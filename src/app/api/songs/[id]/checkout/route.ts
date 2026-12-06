@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireSessionUser } from "@/lib/auth";
 import { fulfilPaidSong } from "@/lib/fulfil";
 import { createCheckout, paymentsEnabled, type Currency } from "@/lib/payments";
 import { store } from "@/lib/store";
@@ -9,11 +9,18 @@ export const maxDuration = 300;
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
-  const userId = await requireUser();
-  if (!userId) return Response.json({ error: "login_required" }, { status: 401 });
+  const user = await requireSessionUser();
+  if (!user) return Response.json({ error: "login_required" }, { status: 401 });
+  const userId = user.id;
   const song = await store.get(id);
   if (!song || song.userId !== userId) return Response.json({ error: "not_found" }, { status: 404 });
   if (song.paid) return Response.json({ paid: true });
+
+  // Owners/admins (ADMIN_EMAILS) unlock their own songs for free, to test the full flow.
+  if (user.isAdmin) {
+    await fulfilPaidSong(id);
+    return Response.json({ paid: true, admin: true });
+  }
 
   if (!paymentsEnabled) {
     // Local demo only: pretend the payment succeeded. Never allowed once real users sign in.
