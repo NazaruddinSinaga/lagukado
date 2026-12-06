@@ -1,5 +1,6 @@
 import { requireSessionUser } from "@/lib/auth";
 import { fulfilPaidSong } from "@/lib/fulfil";
+import { isLang } from "@/lib/i18n";
 import { createCheckout, paymentsEnabled, type Currency } from "@/lib/payments";
 import { store } from "@/lib/store";
 import { supabaseEnabled } from "@/lib/supabase/config";
@@ -29,15 +30,16 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     return Response.json({ paid: true, demo: true });
   }
 
-  const body = (await req.json().catch(() => ({}))) as { currency?: string };
+  const body = (await req.json().catch(() => ({}))) as { currency?: string; lang?: string };
   const currency: Currency = body.currency === "USD" ? "USD" : "IDR";
+  const lang = isLang(body.lang) ? body.lang : "id";
   const email = supabaseEnabled ? (await (await userClient()).auth.getUser()).data.user?.email : undefined;
   const origin = new URL(req.url).origin;
   try {
     const inv = await createCheckout({
-      songId: id, currency, email,
+      songId: id, currency, email, lang,
       description: `LaguKado: ${song.request.recipient}`,
-      returnUrl: `${origin}/?song=${id}`,
+      returnUrl: `${origin}/${lang}?song=${id}`,
     });
     await store.update(id, { invoiceId: inv.id });
     return Response.json({ url: inv.url });
