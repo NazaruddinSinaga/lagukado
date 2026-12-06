@@ -28,7 +28,11 @@ export function adminClient() {
   return createClient(supabaseUrl, key, { auth: { persistSession: false } });
 }
 
-export async function currentUserId(): Promise<string | null> {
+export async function currentUser(): Promise<{ id: string; email: string | null } | null> {
   const { data } = await (await userClient()).auth.getUser();
-  return data.user?.id ?? null;
+  return data.user ? { id: data.user.id, email: data.user.email ?? null } : null;
+}
+
+export async function currentUserId(): Promise<string | null> {
+  return (await currentUser())?.id ?? null;
 }
