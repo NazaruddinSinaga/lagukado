@@ -37,7 +37,7 @@ Midtrans menerima pendaftaran perorangan (KTP + rekening pribadi). Harga selalu 
 Xendit masih didukung (`XENDIT_SECRET_KEY`, `XENDIT_WEBHOOK_TOKEN`, webhook `/api/webhooks/xendit`), tapi hanya dipakai bila `MIDTRANS_SERVER_KEY` kosong.
 
 ## Akun pemilik (tanpa batas preview)
-Pembeli biasa dibatasi 1 preview gratis per hari. Email yang ditulis di `ADMIN_EMAILS` (pisahkan dengan koma bila lebih dari satu) bebas dari batas ini, supaya pemilik bisa menguji berkali-kali.
+Pembeli biasa dibatasi 1 preview gratis per hari. Email yang ditulis di `ADMIN_EMAILS` (pisahkan dengan koma bila lebih dari satu) bebas dari batas ini dan bisa membuka lagu penuh miliknya sendiri tanpa membayar, supaya pemilik bisa menguji berkali-kali.
 
 ## Membandingkan API musik
 Isi `GEMINI_API_KEY` dan/atau `ELEVENLABS_API_KEY` di `.env.local`, lalu:
