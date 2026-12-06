@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { browserClient } from "@/lib/supabase/browser";
-import type { Dict, Lang } from "@/lib/i18n";
+import type { Dict } from "@/lib/i18n";
 
 /** Email magic-link sign-in. Reports the signed-in email (or null) to the parent. */
-export default function Login({ d, lang, onUser }: { d: Dict; lang: Lang; onUser: (email: string | null) => void }) {
+export default function Login({ d, onUser }: { d: Dict; onUser: (email: string | null) => void }) {
   const [email, setEmail] = useState("");
   const [user, setUser] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -22,7 +22,7 @@ export default function Login({ d, lang, onUser }: { d: Dict; lang: Lang; onUser
     e.preventDefault();
     setErr("");
     const { error } = await browserClient().auth.signInWithOtp({
-      email, options: { emailRedirectTo: `${location.origin}/auth/callback?lang=${lang}` },
+      email, options: { emailRedirectTo: `${location.origin}/auth/callback` },
     });
     if (error) {
       // Show Supabase's reason (e.g. rate limit, wrong key) so problems can be diagnosed.

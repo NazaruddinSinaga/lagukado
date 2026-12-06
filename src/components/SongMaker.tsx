@@ -135,7 +135,7 @@ export default function SongMaker({ initialLang }: { initialLang: Lang }) {
       </header>
 
       <main className="band"><div className="wrap">
-        {supabaseEnabled && <Login d={d} lang={lang} onUser={onUser} />}
+        {supabaseEnabled && <Login d={d} onUser={onUser} />}
         <section className="step">
           <h2><span className="num">1</span>{d.step1}</h2>
           <label>{d.occasion}</label>
