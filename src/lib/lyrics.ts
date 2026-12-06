@@ -12,8 +12,14 @@ Output only the lyrics with section labels in square brackets: [Verse 1], [Choru
 Write every sung line in the requested lyrics language (keep the section labels in English). For regional languages such as Javanese, Sundanese, Minangkabau, Batak or Balinese, use common everyday words that native speakers would sing.
 Use the recipient's name in the chorus. Keep lines short and rhymed. 20 to 32 lines total. No intro or commentary.`;
 
+/** Extra direction for occasions whose tone is not obvious from the name alone. */
+const OCCASION_BRIEF: Partial<Record<SongRequest["occasion"], string>> = {
+  in_love: "Falling in love: a confession or declaration of love to the recipient, hopeful and full of longing",
+  heartbreak: "Heartbreak: the sender was recently left by the recipient (or the song comforts a heartbroken recipient; follow the story). Honest and emotional, about missing them, letting go and moving on with dignity; no insults, threats or begging",
+};
+
 function prompt(r: SongRequest) {
-  const occ = OCCASIONS.find((o) => o.id === r.occasion)!.en;
+  const occ = OCCASION_BRIEF[r.occasion] ?? OCCASIONS.find((o) => o.id === r.occasion)!.en;
   const mood = MOODS.find((m) => m.id === r.mood)!.style;
   const genre = GENRES.find((g) => g.id === r.genre)!.style;
   const voice = VOICES.find((v) => v.id === r.voice)!.lyrics;
