@@ -1,4 +1,4 @@
-import { SONG_LANGS } from "../i18n";
+import { GENRES, MOODS, SONG_LANGS, VOICES } from "../i18n";
 import type { SongRequest } from "../schema";
 
 export type SongStatus = "queued" | "generating" | "ready" | "failed";
@@ -24,13 +24,13 @@ export interface MusicProvider {
   generate(input: GenerateInput): Promise<GeneratedAudio>;
 }
 
-const MOOD_WORDS: Record<string, string> = {
-  happy: "happy, bright", romantic: "romantic, warm", touching: "emotional, touching",
-  funny: "playful, light-hearted", uplifting: "uplifting, energetic",
-};
 
 export function styleWords(r: SongRequest) {
-  return `${r.genre} song, ${MOOD_WORDS[r.mood]} mood, heartfelt personal gift song, clear lead vocal, sung in ${SONG_LANGS.find((l) => l.id === r.songLang)!.sing}`;
+  const genre = GENRES.find((g) => g.id === r.genre)?.style ?? r.genre;
+  const mood = MOODS.find((m) => m.id === r.mood)?.style ?? r.mood;
+  const voice = VOICES.find((v) => v.id === (r.voice ?? "female"))!.style;
+  const lang = SONG_LANGS.find((l) => l.id === r.songLang)?.sing ?? r.songLang;
+  return `${genre} song, ${mood} mood, heartfelt personal gift song, ${voice}, sung in ${lang}`;
 }
 
 export interface Section { name: string; lines: string[] }

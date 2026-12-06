@@ -9,7 +9,7 @@ import type { SongRequest } from "../src/lib/schema";
 
 const SAMPLES: { request: SongRequest; lyrics: string }[] = [
   {
-    request: { occasion: "anniversary", recipient: "Rani", sender: "Dimas", relationship: "istri", story: "-", genre: "Acoustic", mood: "romantic", songLang: "id" },
+    request: { occasion: "anniversary", recipient: "Rani", sender: "Dimas", relationship: "istri", story: "-", genre: "Acoustic", mood: "romantic", songLang: "id", voice: "female" },
     lyrics: `[Verse 1]
 Di kereta pagi itu, hujan turun pelan
 Kau tersenyum padaku, dunia jadi tenang
@@ -31,7 +31,7 @@ Ini lagu untukmu, Rani
 Lima tahun berlalu, cinta tetap di sini`,
   },
   {
-    request: { occasion: "birthday", recipient: "Ibu Sari", sender: "Anak-anak", relationship: "ibu", story: "-", genre: "Pop", mood: "happy", songLang: "id" },
+    request: { occasion: "birthday", recipient: "Ibu Sari", sender: "Anak-anak", relationship: "ibu", story: "-", genre: "Pop", mood: "happy", songLang: "id", voice: "female" },
     lyrics: `[Verse 1]
 Pagi ini matahari bersinar untukmu
 Ibu Sari tersayang, hari bahagiamu

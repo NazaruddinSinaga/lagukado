@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GENRES, LANGS, LANG_COOKIE, META, MOODS, OCCASIONS, SONG_LANGS, SONG_LANG_GROUPS, label, t, type Lang } from "@/lib/i18n";
+import { GENRES, LANGS, LANG_COOKIE, META, MOODS, OCCASIONS, SONG_LANGS, SONG_LANG_GROUPS, VOICES, label, t, type Lang } from "@/lib/i18n";
 import type { SongRequest } from "@/lib/schema";
 import { supabaseEnabled } from "@/lib/supabase/config";
 import Login from "./Login";
 
 type Song = { id: string; status: string; audioUrl?: string; demo?: boolean; paid?: boolean };
+
+const APP_VERSION = "3.01";
 
 /** Remembers the chosen language for a year, so "/" opens it next time. */
 const saveLang = (l: Lang) => {
@@ -18,7 +20,7 @@ export default function SongMaker({ initialLang }: { initialLang: Lang }) {
   const d = t(lang);
   const [form, setForm] = useState<SongRequest>({
     occasion: "birthday", recipient: "", sender: "", relationship: "",
-    story: "", genre: "Pop", mood: "happy", songLang: initialLang,
+    story: "", genre: "Pop", mood: "happy", songLang: initialLang, voice: "female",
   });
   const [lyrics, setLyrics] = useState("");
   const [writing, setWriting] = useState(false);
@@ -123,7 +125,7 @@ export default function SongMaker({ initialLang }: { initialLang: Lang }) {
       <header className="band hero">
         <div className="wrap">
           <div className="top">
-            <span className="brand">♪ LaguKado</span>
+            <span className="brand">♪ LaguKado <span className="ver">Ver. {APP_VERSION}</span></span>
             <div className="langs" role="group" aria-label={d.language}>
               {LANGS.map((l) => (
                 <button key={l} lang={l} aria-pressed={lang === l} onClick={() => switchLang(l)}>{l.toUpperCase()}</button>
@@ -156,22 +158,30 @@ export default function SongMaker({ initialLang }: { initialLang: Lang }) {
           <label>{d.genre}</label>
           <div className="chips">
             {GENRES.map((g) => (
-              <button key={g} className="chip" aria-pressed={form.genre === g} onClick={() => set("genre", g)}>{g}</button>
+              <button key={g.id} className="chip" aria-pressed={form.genre === g.id} onClick={() => set("genre", g.id)}>{label(g, lang)}</button>
             ))}
           </div>
-          <div className="row">
-            <div><label htmlFor="mood">{d.mood}</label>
-              <select id="mood" value={form.mood} onChange={(e) => set("mood", e.target.value as SongRequest["mood"])}>
-                {MOODS.map((m) => <option key={m.id} value={m.id}>{label(m, lang)}</option>)}
-              </select></div>
-            <div><label htmlFor="songLang">{d.songLang}</label>
+          <label>{d.mood}</label>
+          <div className="chips">
+            {MOODS.map((m) => (
+              <button key={m.id} className="chip" aria-pressed={form.mood === m.id} onClick={() => set("mood", m.id)}>{label(m, lang)}</button>
+            ))}
+          </div>
+          <label>{d.voice}</label>
+          <div className="chips">
+            {VOICES.map((v) => (
+              <button key={v.id} className="chip" aria-pressed={form.voice === v.id} onClick={() => set("voice", v.id)}>{label(v, lang)}</button>
+            ))}
+          </div>
+          <div>
+            <label htmlFor="songLang">{d.songLang}</label>
               <select id="songLang" value={form.songLang} onChange={(e) => set("songLang", e.target.value as SongRequest["songLang"])}>
                 {SONG_LANG_GROUPS.map((g) => (
                   <optgroup key={g.id} label={label(g, lang)}>
                     {SONG_LANGS.filter((s) => s.group === g.id).map((s) => <option key={s.id} value={s.id}>{label(s, lang)}</option>)}
                   </optgroup>
                 ))}
-              </select></div>
+              </select>
           </div>
           <button className="btn" onClick={writeLyrics} disabled={writing || !canUse}>{writing ? d.writing : d.writeLyrics}</button>
           {error && <p className="err" role="alert">{error}</p>}

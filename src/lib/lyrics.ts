@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { MOODS, OCCASIONS, SONG_LANGS } from "./i18n";
+import { GENRES, MOODS, OCCASIONS, SONG_LANGS, VOICES } from "./i18n";
 import type { SongRequest } from "./schema";
 
 const client = new Anthropic(); // reads ANTHROPIC_API_KEY
@@ -14,14 +14,17 @@ Use the recipient's name in the chorus. Keep lines short and rhymed. 20 to 32 li
 
 function prompt(r: SongRequest) {
   const occ = OCCASIONS.find((o) => o.id === r.occasion)!.en;
-  const mood = MOODS.find((m) => m.id === r.mood)!.en;
+  const mood = MOODS.find((m) => m.id === r.mood)!.style;
+  const genre = GENRES.find((g) => g.id === r.genre)!.style;
+  const voice = VOICES.find((v) => v.id === r.voice)!.lyrics;
   const lang = SONG_LANGS.find((l) => l.id === r.songLang)!;
   return `Occasion: ${occ}
 Recipient: ${r.recipient}
 From: ${r.sender || "(not given)"}
 Relationship: ${r.relationship || "(not given)"}
-Genre: ${r.genre}
+Genre: ${genre}
 Mood: ${mood}
+Sung by: ${voice}
 Lyrics language: ${lang.sing}
 
 <story>
