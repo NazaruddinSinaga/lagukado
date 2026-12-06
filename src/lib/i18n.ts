@@ -1,4 +1,14 @@
 export type Lang = "id" | "en";
+export const LANGS = ["id", "en"] as const;
+export const isLang = (v: unknown): v is Lang => v === "id" || v === "en";
+/** Cookie that remembers the language a visitor picked with the ID/EN switch. */
+export const LANG_COOKIE = "lang";
+
+/** Browser tab title and search-engine description per language. */
+export const META: Record<Lang, { title: string; description: string }> = {
+  id: { title: "LaguKado: lagu personal untuk hadiah", description: "Ceritakan orangnya, kami buatkan lagunya. Lagu personal buatan AI untuk kado." },
+  en: { title: "LaguKado: personal songs made as gifts", description: "Tell us about them. We'll write their song. Personal AI-made songs to give as gifts." },
+};
 
 export const OCCASIONS = [
   { id: "birthday", id_: "Ulang tahun", en: "Birthday" },
@@ -26,7 +36,7 @@ export const MOODS = [
 export const SONG_LANGS = [
   { id: "id", id_: "Bahasa Indonesia", en: "Indonesian" },
   { id: "en", id_: "Bahasa Inggris", en: "English" },
-  { id: "mixed", id_: "Campuran", en: "Mixed" },
+  { id: "mixed", id_: "Campuran (Indonesia + Inggris)", en: "Mixed (Indonesian + English)" },
 ] as const;
 
 export const label = (o: { id_: string; en: string }, lang: Lang) =>
@@ -76,6 +86,8 @@ const dict = {
     logout: "Keluar",
     loginRequired: "Silakan masuk dulu.",
     dailyLimit: "Preview gratis hari ini sudah dipakai. Coba lagi besok, atau beli lagu penuh.",
+    language: "Bahasa tampilan",
+    payNote: "",
   },
   en: {
     tagline: "Tell us about them. We'll write their song.",
@@ -102,7 +114,7 @@ const dict = {
     generating: "Creating your song, usually 1 to 3 minutes...",
     ready: "Preview ready!",
     failed: "Song creation failed. Please try again.",
-    unlock: "Unlock full song + MP3 (Rp40,000, about US$2.50)",
+    unlock: "Unlock full song + MP3 (about US$2.50)",
     paying: "Opening the payment page...",
     fullReady: "Your full song is ready! Play or download it.",
     download: "Download song",
@@ -120,6 +132,8 @@ const dict = {
     logout: "Sign out",
     loginRequired: "Please sign in first.",
     dailyLimit: "You've used today's free preview. Try again tomorrow, or buy the full song.",
+    language: "Display language",
+    payNote: "The price is Rp40,000 (Indonesian rupiah), about US$2.50. Our payment partner Midtrans charges in rupiah and your card or bank converts it to your currency.",
   },
 } as const;
 

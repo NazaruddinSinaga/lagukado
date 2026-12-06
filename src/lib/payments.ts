@@ -18,7 +18,7 @@ export const paymentProvider: "midtrans" | "xendit" | null = process.env.MIDTRAN
 export const paymentsEnabled = paymentProvider !== null;
 
 export type Checkout = { id: string; url: string };
-type CheckoutInput = { songId: string; currency: Currency; email?: string; description: string; returnUrl: string };
+type CheckoutInput = { songId: string; currency: Currency; email?: string; description: string; returnUrl: string; lang?: "id" | "en" };
 
 export function createCheckout(input: CheckoutInput): Promise<Checkout> {
   return paymentProvider === "midtrans" ? createMidtransPayment(input) : createInvoice(input);
@@ -47,7 +47,10 @@ async function createMidtransPayment(input: CheckoutInput): Promise<Checkout> {
   });
   if (!res.ok) throw new Error(`Midtrans ${res.status}: ${await res.text()}`);
   const data = (await res.json()) as { redirect_url: string };
-  return { id: orderId, url: data.redirect_url };
+  // Snap's hosted page accepts ?language=en|id (Midtrans "Snap.js options" in redirect mode).
+  const url = new URL(data.redirect_url);
+  url.searchParams.set("language", input.lang ?? "id");
+  return { id: orderId, url: url.toString() };
 }
 
 /** Checks the signature_key Midtrans puts in every notification. */
@@ -86,6 +89,7 @@ export async function createInvoice(input: CheckoutInput): Promise<Checkout> {
       amount: PRICES[input.currency],
       currency: input.currency,
       description: input.description,
+      locale: input.lang ?? "id",
       success_redirect_url: input.returnUrl,
       failure_redirect_url: input.returnUrl,
       ...(input.email && { customer: { email: input.email } }),

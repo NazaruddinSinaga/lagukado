@@ -1,19 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GENRES, MOODS, OCCASIONS, SONG_LANGS, label, t, type Lang } from "@/lib/i18n";
+import { GENRES, LANGS, LANG_COOKIE, META, MOODS, OCCASIONS, SONG_LANGS, label, t, type Lang } from "@/lib/i18n";
 import type { SongRequest } from "@/lib/schema";
 import { supabaseEnabled } from "@/lib/supabase/config";
 import Login from "./Login";
 
 type Song = { id: string; status: string; audioUrl?: string; demo?: boolean; paid?: boolean };
 
-export default function SongMaker() {
-  const [lang, setLang] = useState<Lang>("id");
+/** Remembers the chosen language for a year, so "/" opens it next time. */
+const saveLang = (l: Lang) => {
+  document.cookie = `${LANG_COOKIE}=${l}; path=/; max-age=31536000; samesite=lax`;
+};
+
+export default function SongMaker({ initialLang }: { initialLang: Lang }) {
+  const [lang, setLang] = useState<Lang>(initialLang);
   const d = t(lang);
   const [form, setForm] = useState<SongRequest>({
     occasion: "birthday", recipient: "", sender: "", relationship: "",
-    story: "", genre: "Pop", mood: "happy", songLang: "id",
+    story: "", genre: "Pop", mood: "happy", songLang: initialLang,
   });
   const [lyrics, setLyrics] = useState("");
   const [writing, setWriting] = useState(false);
@@ -24,6 +29,18 @@ export default function SongMaker() {
   const onUser = useCallback((e: string | null) => setUser(e), []);
   const canUse = !supabaseEnabled || !!user;
   const errFor = (status: number) => status === 401 ? d.loginRequired : status === 429 ? d.dailyLimit : d.errGeneric;
+  useEffect(() => saveLang(initialLang), [initialLang]);
+
+  /** Switches language in place (typed text is kept) and updates the address bar to /id or /en. */
+  function switchLang(l: Lang) {
+    if (l === lang) return;
+    setLang(l);
+    saveLang(l);
+    setForm((f) => (f.songLang === "mixed" ? f : { ...f, songLang: l }));
+    history.replaceState(null, "", `/${l}${location.search}`);
+    document.documentElement.lang = l;
+    document.title = META[l].title;
+  }
   const set = <K extends keyof SongRequest>(k: K, v: SongRequest[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   async function writeLyrics() {
@@ -76,7 +93,7 @@ export default function SongMaker() {
     setPaying(true); setError("");
     const res = await fetch(`/api/songs/${song.id}/checkout`, {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ currency: lang === "id" ? "IDR" : "USD" }),
+      body: JSON.stringify({ currency: lang === "id" ? "IDR" : "USD", lang }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -106,9 +123,9 @@ export default function SongMaker() {
         <div className="wrap">
           <div className="top">
             <span className="brand">♪ LaguKado</span>
-            <div className="langs" role="group" aria-label="Language">
-              {(["id", "en"] as const).map((l) => (
-                <button key={l} aria-pressed={lang === l} onClick={() => setLang(l)}>{l.toUpperCase()}</button>
+            <div className="langs" role="group" aria-label={d.language}>
+              {LANGS.map((l) => (
+                <button key={l} lang={l} aria-pressed={lang === l} onClick={() => switchLang(l)}>{l.toUpperCase()}</button>
               ))}
             </div>
           </div>
@@ -118,7 +135,7 @@ export default function SongMaker() {
       </header>
 
       <main className="band"><div className="wrap">
-        {supabaseEnabled && <Login d={d} onUser={onUser} />}
+        {supabaseEnabled && <Login d={d} lang={lang} onUser={onUser} />}
         <section className="step">
           <h2><span className="num">1</span>{d.step1}</h2>
           <label>{d.occasion}</label>
@@ -176,7 +193,10 @@ export default function SongMaker() {
                 {song.demo && <p className="note">{d.demoNote}</p>}
                 {song.paid
                   ? <a className="btn" href={song.audioUrl} download>{d.download}</a>
-                  : <button className="btn" onClick={unlock} disabled={paying}>{paying ? d.paying : d.unlock}</button>}
+                  : <>
+                    <button className="btn" onClick={unlock} disabled={paying}>{paying ? d.paying : d.unlock}</button>
+                    {d.payNote && <p className="note">{d.payNote}</p>}
+                  </>}
               </>
             )}
           </section>
