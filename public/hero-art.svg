@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 420">
+  <defs>
+    <linearGradient id="box" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8fa0"/><stop offset="1" stop-color="#e2557a"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffa3b1"/><stop offset="1" stop-color="#f06a8a"/>
+    </linearGradient>
+    <linearGradient id="rib" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffb627"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff2c4" stop-opacity=".75"/><stop offset="1" stop-color="#fff2c4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ffe08a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="260" cy="230" r="190" fill="url(#halo)"/>
+  <!-- light beam coming out of the box -->
+  <path d="M200 250 L120 20 L400 20 L320 250 Z" fill="url(#beam)" opacity=".55"/>
+  <!-- flowing staff -->
+  <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.2">
+    <path d="M230 245 C190 170 120 150 60 120"/>
+    <path d="M238 243 C200 162 128 140 66 108"/>
+    <path d="M290 245 C330 170 400 140 470 100"/>
+    <path d="M282 243 C322 160 394 128 462 88"/>
+  </g>
+  <!-- notes -->
+  <g fill="#fff">
+    <g transform="translate(110 92) rotate(-14)"><ellipse cx="0" cy="38" rx="13" ry="9.5"/><rect x="10" y="-18" width="4" height="56"/><path d="M14 -18 q22 10 16 34 q-4 -16 -16 -18z"/></g>
+    <g transform="translate(390 60) rotate(10)"><ellipse cx="0" cy="38" rx="12" ry="9"/><ellipse cx="42" cy="30" rx="12" ry="9"/><rect x="9" y="-14" width="4" height="52"/><rect x="51" y="-22" width="4" height="52"/><path d="M9 -14 L55 -22 L55 -11 L9 -3z"/></g>
+  </g>
+  <g fill="#ffe08a">
+    <g transform="translate(205 40) rotate(6) scale(.8)"><ellipse cx="0" cy="38" rx="13" ry="9.5"/><rect x="10" y="-18" width="4" height="56"/><path d="M14 -18 q22 10 16 34 q-4 -16 -16 -18z"/></g>
+    <g transform="translate(455 170) rotate(-8) scale(.65)"><ellipse cx="0" cy="38" rx="13" ry="9.5"/><rect x="10" y="-18" width="4" height="56"/></g>
+    <g transform="translate(40 190) rotate(12) scale(.6)"><ellipse cx="0" cy="38" rx="13" ry="9.5"/><rect x="10" y="-18" width="4" height="56"/><path d="M14 -18 q22 10 16 34 q-4 -16 -16 -18z"/></g>
+  </g>
+  <g fill="#ffb3c0">
+    <g transform="translate(320 120) rotate(-6) scale(.7)"><ellipse cx="0" cy="38" rx="13" ry="9.5"/><rect x="10" y="-18" width="4" height="56"/><path d="M14 -18 q22 10 16 34 q-4 -16 -16 -18z"/></g>
+  </g>
+  <!-- hearts & sparkles -->
+  <g fill="#ff7a8a">
+    <path transform="translate(150 175) scale(.9)" d="M0 6 C0 -4 14 -4 14 6 C14 -4 28 -4 28 6 C28 16 14 24 14 28 C14 24 0 16 0 6Z"/>
+    <path transform="translate(360 190) scale(.7)" d="M0 6 C0 -4 14 -4 14 6 C14 -4 28 -4 28 6 C28 16 14 24 14 28 C14 24 0 16 0 6Z"/>
+  </g>
+  <g fill="#fff">
+    <path d="M300 30 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z"/>
+    <path d="M70 60 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" opacity=".8"/>
+    <path d="M480 250 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" opacity=".8"/>
+    <path d="M170 20 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z" opacity=".7"/>
+  </g>
+  <!-- gift box -->
+  <g transform="translate(170 245)">
+    <ellipse cx="90" cy="168" rx="120" ry="12" fill="#000" opacity=".25"/>
+    <rect x="10" y="40" width="160" height="125" rx="10" fill="url(#box)"/>
+    <rect x="76" y="40" width="28" height="125" fill="url(#rib)"/>
+    <rect x="10" y="40" width="160" height="14" fill="#000" opacity=".08"/>
+    <!-- lid, slightly lifted and tilted -->
+    <g transform="rotate(-8 90 20)">
+      <rect x="0" y="8" width="180" height="34" rx="8" fill="url(#lid)"/>
+      <rect x="76" y="8" width="28" height="34" fill="url(#rib)"/>
+      <path d="M90 8 C60 -30 20 -20 40 2 C50 12 75 10 90 8Z" fill="#ffc83d"/>
+      <path d="M90 8 C120 -30 160 -20 140 2 C130 12 105 10 90 8Z" fill="#ffb627"/>
+      <circle cx="90" cy="6" r="9" fill="#ffd25a"/>
+    </g>
+  </g>
+</svg>
