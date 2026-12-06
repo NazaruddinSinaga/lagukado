@@ -173,6 +173,7 @@ const dict = {
     loginRequired: "Silakan masuk dulu.",
     dailyLimit: "Preview gratis hari ini sudah dipakai. Coba lagi besok, atau beli lagu penuh.",
     language: "Bahasa tampilan",
+    tooLong: "Lagu belum selesai dibuat. Silakan muat ulang halaman lalu coba buat preview lagi. Jika masih gagal, hubungi kami.",
     payNote: "",
   },
   en: {
@@ -220,6 +221,7 @@ const dict = {
     loginRequired: "Please sign in first.",
     dailyLimit: "You've used today's free preview. Try again tomorrow, or buy the full song.",
     language: "Display language",
+    tooLong: "Your song isn't ready yet. Please reload the page and make the preview again. If it still fails, contact us.",
     payNote: "The price is Rp40,000 (Indonesian rupiah), about US$2.50. Our payment partner Midtrans charges in rupiah and your card or bank converts it to your currency.",
   },
 } as const;

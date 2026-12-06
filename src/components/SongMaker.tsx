@@ -6,7 +6,14 @@ import type { SongRequest } from "@/lib/schema";
 import { supabaseEnabled } from "@/lib/supabase/config";
 import Login from "./Login";
 
-type Song = { id: string; status: string; audioUrl?: string; demo?: boolean; paid?: boolean };
+type Song = {
+  id: string; status: string; audioUrl?: string; demo?: boolean; paid?: boolean;
+  /** Client-only: when polling began and how many times the song was not found. */
+  startedAt?: number; misses?: number;
+};
+
+/** A song normally takes 1 to 3 minutes; after this, stop waiting and say so. */
+const MAX_WAIT_MS = 8 * 60 * 1000;
 
 const APP_VERSION = "3.01";
 
@@ -111,12 +118,23 @@ export default function SongMaker({ initialLang }: { initialLang: Lang }) {
 
   useEffect(() => {
     if (!song || song.status === "ready" || song.status === "failed") return;
+    // Keep polling through network blips; stop with a clear message if the song is lost or takes too long.
+    const startedAt = song.startedAt ?? Date.now();
     const h = setTimeout(async () => {
-      const res = await fetch(`/api/songs/${song.id}`);
-      if (res.ok) setSong(await res.json());
-    }, 2000);
+      const res = await fetch(`/api/songs/${song.id}`).catch(() => null);
+      if (res?.ok) {
+        const next = await res.json();
+        return setSong({ ...next, startedAt, misses: 0 });
+      }
+      const misses = (song.misses ?? 0) + (res?.status === 404 ? 1 : 0);
+      if (misses >= 5 || Date.now() - startedAt > MAX_WAIT_MS) {
+        setError(d.tooLong);
+        return setSong({ ...song, status: "failed" });
+      }
+      setSong({ ...song, startedAt, misses });
+    }, 3000);
     return () => clearTimeout(h);
-  }, [song]);
+  }, [song, d.tooLong]);
 
   const statusText = song && ({ queued: d.queued, generating: d.generating, ready: song.paid ? d.fullReady : d.ready, failed: d.failed } as Record<string, string>)[song.status];
 
