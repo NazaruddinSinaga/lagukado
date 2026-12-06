@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GENRES, LANGS, LANG_COOKIE, META, MOODS, OCCASIONS, SONG_LANGS, label, t, type Lang } from "@/lib/i18n";
+import { GENRES, LANGS, LANG_COOKIE, META, MOODS, OCCASIONS, SONG_LANGS, SONG_LANG_GROUPS, label, t, type Lang } from "@/lib/i18n";
 import type { SongRequest } from "@/lib/schema";
 import { supabaseEnabled } from "@/lib/supabase/config";
 import Login from "./Login";
@@ -36,7 +36,8 @@ export default function SongMaker({ initialLang }: { initialLang: Lang }) {
     if (l === lang) return;
     setLang(l);
     saveLang(l);
-    setForm((f) => (f.songLang === "mixed" ? f : { ...f, songLang: l }));
+    // Follow the display language only while the song language is still the other display language.
+    setForm((f) => (f.songLang === lang ? { ...f, songLang: l } : f));
     history.replaceState(null, "", `/${l}${location.search}`);
     document.documentElement.lang = l;
     document.title = META[l].title;
@@ -165,7 +166,11 @@ export default function SongMaker({ initialLang }: { initialLang: Lang }) {
               </select></div>
             <div><label htmlFor="songLang">{d.songLang}</label>
               <select id="songLang" value={form.songLang} onChange={(e) => set("songLang", e.target.value as SongRequest["songLang"])}>
-                {SONG_LANGS.map((s) => <option key={s.id} value={s.id}>{label(s, lang)}</option>)}
+                {SONG_LANG_GROUPS.map((g) => (
+                  <optgroup key={g.id} label={label(g, lang)}>
+                    {SONG_LANGS.filter((s) => s.group === g.id).map((s) => <option key={s.id} value={s.id}>{label(s, lang)}</option>)}
+                  </optgroup>
+                ))}
               </select></div>
           </div>
           <button className="btn" onClick={writeLyrics} disabled={writing || !canUse}>{writing ? d.writing : d.writeLyrics}</button>

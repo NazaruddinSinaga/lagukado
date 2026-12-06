@@ -1,3 +1,4 @@
+import { SONG_LANGS } from "../i18n";
 import type { SongRequest } from "../schema";
 
 export type SongStatus = "queued" | "generating" | "ready" | "failed";
@@ -27,12 +28,9 @@ const MOOD_WORDS: Record<string, string> = {
   happy: "happy, bright", romantic: "romantic, warm", touching: "emotional, touching",
   funny: "playful, light-hearted", uplifting: "uplifting, energetic",
 };
-const LANG_WORDS: Record<string, string> = {
-  id: "sung in Indonesian (Bahasa Indonesia)", en: "sung in English", mixed: "sung in Indonesian with some English",
-};
 
 export function styleWords(r: SongRequest) {
-  return `${r.genre} song, ${MOOD_WORDS[r.mood]} mood, heartfelt personal gift song, clear lead vocal, ${LANG_WORDS[r.songLang]}`;
+  return `${r.genre} song, ${MOOD_WORDS[r.mood]} mood, heartfelt personal gift song, clear lead vocal, sung in ${SONG_LANGS.find((l) => l.id === r.songLang)!.sing}`;
 }
 
 export interface Section { name: string; lines: string[] }

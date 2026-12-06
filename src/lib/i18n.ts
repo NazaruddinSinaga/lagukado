@@ -33,10 +33,40 @@ export const MOODS = [
   { id: "uplifting", id_: "Semangat", en: "Uplifting" },
 ] as const;
 
+/**
+ * Languages the song can be written and sung in. `sing` is the name given to Claude (lyrics)
+ * and the music model; `group` splits the dropdown into Indonesian/regional and world languages.
+ */
 export const SONG_LANGS = [
-  { id: "id", id_: "Bahasa Indonesia", en: "Indonesian" },
-  { id: "en", id_: "Bahasa Inggris", en: "English" },
-  { id: "mixed", id_: "Campuran (Indonesia + Inggris)", en: "Mixed (Indonesian + English)" },
+  { id: "id", id_: "Bahasa Indonesia", en: "Indonesian", sing: "Indonesian (Bahasa Indonesia)", group: "nusantara" },
+  { id: "mixed", id_: "Campuran (Indonesia + Inggris)", en: "Mixed (Indonesian + English)", sing: "Indonesian mixed with some English", group: "nusantara" },
+  { id: "jv", id_: "Bahasa Jawa", en: "Javanese", sing: "Javanese (Basa Jawa, everyday ngoko)", group: "nusantara" },
+  { id: "su", id_: "Bahasa Sunda", en: "Sundanese", sing: "Sundanese (Basa Sunda)", group: "nusantara" },
+  { id: "min", id_: "Bahasa Minang", en: "Minangkabau", sing: "Minangkabau (Baso Minang)", group: "nusantara" },
+  { id: "bbc", id_: "Bahasa Batak Toba", en: "Batak Toba", sing: "Batak Toba (Hata Batak)", group: "nusantara" },
+  { id: "ban", id_: "Bahasa Bali", en: "Balinese", sing: "Balinese (Basa Bali, everyday register)", group: "nusantara" },
+  { id: "ms", id_: "Bahasa Melayu", en: "Malay", sing: "Malay (Bahasa Melayu, Malaysian)", group: "nusantara" },
+  { id: "en", id_: "Bahasa Inggris", en: "English", sing: "English", group: "world" },
+  { id: "es", id_: "Bahasa Spanyol", en: "Spanish", sing: "Spanish", group: "world" },
+  { id: "pt", id_: "Bahasa Portugis", en: "Portuguese", sing: "Portuguese", group: "world" },
+  { id: "fr", id_: "Bahasa Prancis", en: "French", sing: "French", group: "world" },
+  { id: "de", id_: "Bahasa Jerman", en: "German", sing: "German", group: "world" },
+  { id: "it", id_: "Bahasa Italia", en: "Italian", sing: "Italian", group: "world" },
+  { id: "nl", id_: "Bahasa Belanda", en: "Dutch", sing: "Dutch", group: "world" },
+  { id: "ru", id_: "Bahasa Rusia", en: "Russian", sing: "Russian", group: "world" },
+  { id: "tr", id_: "Bahasa Turki", en: "Turkish", sing: "Turkish", group: "world" },
+  { id: "ar", id_: "Bahasa Arab", en: "Arabic", sing: "Arabic (Modern Standard)", group: "world" },
+  { id: "hi", id_: "Bahasa Hindi", en: "Hindi", sing: "Hindi", group: "world" },
+  { id: "ja", id_: "Bahasa Jepang", en: "Japanese", sing: "Japanese", group: "world" },
+  { id: "ko", id_: "Bahasa Korea", en: "Korean", sing: "Korean", group: "world" },
+  { id: "zh", id_: "Bahasa Mandarin", en: "Mandarin Chinese", sing: "Mandarin Chinese (simplified characters)", group: "world" },
+  { id: "th", id_: "Bahasa Thai", en: "Thai", sing: "Thai", group: "world" },
+  { id: "vi", id_: "Bahasa Vietnam", en: "Vietnamese", sing: "Vietnamese", group: "world" },
+  { id: "tl", id_: "Bahasa Tagalog (Filipina)", en: "Tagalog (Filipino)", sing: "Tagalog (Filipino)", group: "world" },
+] as const;
+export const SONG_LANG_GROUPS = [
+  { id: "nusantara", id_: "Indonesia dan daerah", en: "Indonesia and regional" },
+  { id: "world", id_: "Bahasa dunia", en: "World languages" },
 ] as const;
 
 export const label = (o: { id_: string; en: string }, lang: Lang) =>
